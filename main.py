@@ -38,3 +38,7 @@ def multiply(operation: Operation):
         "result": operation.a * operation.b,
         "developer": "Dev1"
     }
+@app.get("/soustraction")
+def soustraction(a: float, b: float):
+    """Soustrait b de a et retourne le résultat."""
+    return {"result": a - b}
