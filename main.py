@@ -1,44 +1,50 @@
+"""API FastAPI du TP3 : operations arithmetiques et message de bienvenue."""
+import socket
+
 from fastapi import FastAPI
 from pydantic import BaseModel
-import socket
+
 app = FastAPI()
 
 
-@app.get("/")
-def accueil():
-    return {"message": "Hello World"}
-
-@app.get("/addition")
-def addition(a: int, b: int):
-    return {
-        "result": a + b,
-        "developer": "Dev1"
-    }
-@app.get("/greeting")
-def greeting(name: str):
-    hostname = socket.gethostname()
-    ip = socket.gethostbyname(hostname)
-
-    return {
-        "message": f"Hello, {name}",
-        "developer": "Dev2",
-        "hostname": hostname,
-        "ip": ip
-    }
-
-    
-class Operation(BaseModel):
+class Operation(BaseModel):  # pylint: disable=too-few-public-methods
+    """Corps de requete contenant deux nombres."""
     a: float
     b: float
 
 
+@app.get("/")
+def accueil():
+    """Retourne un message d'accueil."""
+    return {"message": "Hello World"}
+
+
+@app.get("/addition")
+def addition(a: int, b: int):
+    """Additionne deux nombres entiers."""
+    return {"result": a + b, "developer": "Dev1"}
+
+
+@app.get("/greeting")
+def greeting(name: str):
+    """Salue l'utilisateur et renvoie le nom et l'adresse IP de la machine."""
+    hostname = socket.gethostname()
+    ip = socket.gethostbyname(hostname)
+    return {
+        "message": f"Hello, {name}",
+        "developer": "Dev2",
+        "hostname": hostname,
+        "ip": ip,
+    }
+
+
 @app.post("/multiply")
 def multiply(operation: Operation):
-    return {
-        "result": operation.a * operation.b,
-        "developer": "Dev1"
-    }
+    """Multiplie deux nombres envoyes dans le corps de la requete."""
+    return {"result": operation.a * operation.b, "developer": "Dev1"}
+
+
 @app.get("/soustraction")
 def soustraction(a: float, b: float):
-    """Soustrait b de a et retourne le résultat."""
+    """Soustrait b de a et retourne le resultat."""
     return {"result": a - b}
