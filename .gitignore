@@ -4,3 +4,12 @@ __pycache__/
 *.pyc
 .idea/
 .pytest_cache/
+
+TP2-DEV/
+report.xml
+coverage.xml
+.coverage
+htmlcov/
+__pycache__/
+.pytest_cache/
+.venv/
