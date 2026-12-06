@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.venv
+__pycache__
+.pytest_cache
+htmlcov
+.coverage
+coverage.xml
+report.xml
+TP2-DEV
+*.pyc
+.env

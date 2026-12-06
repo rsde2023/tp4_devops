@@ -2,7 +2,7 @@
 from fastapi.testclient import TestClient
 
 import main
-
+from main import app
 client = TestClient(main.app)
 
 
@@ -91,3 +91,20 @@ def test_soustraction_parametre_manquant():
     response = client.get("/soustraction?a=10")
 
     assert response.status_code == 422
+def test_read_root():
+    response = client.get("/")
+    assert response.status_code == 200
+def test_secure_valid_key():
+    response = client.get(
+        "/secure",
+        headers={"api-key": "mysecretkey"}
+    )
+    assert response.status_code == 200
+
+
+def test_secure_invalid_key():
+    response = client.get(
+        "/secure",
+        headers={"api-key": "wrongkey"}
+    )
+    assert response.status_code == 401

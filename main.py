@@ -1,7 +1,6 @@
 """API FastAPI du TP3 : operations arithmetiques et message de bienvenue."""
 import socket
-
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException, Header
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -48,3 +47,14 @@ def multiply(operation: Operation):
 def soustraction(a: float, b: float):
     """Soustrait b de a et retourne le resultat."""
     return {"result": a - b}
+
+@app.get("/secure")
+async def secure_endpoint(api_key: str = Header(...)):
+    """Vérifie la clé API avant d'autoriser l'accès."""
+    if api_key != "mysecretkey":
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized"
+        )
+
+    return {"message": "Welcome to the secure endpoint!"}

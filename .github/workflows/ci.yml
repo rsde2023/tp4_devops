@@ -38,3 +38,35 @@ jobs:
         with:
           name: junit-test-report
           path: report.xml
+  docker-validation:
+    name: Docker Image Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t tp4-api .
+
+      - name: Run unit tests
+        run: docker run --rm tp4-api pytest -v
+
+      - name: Start Docker container
+        run: docker run -d -p 8000:8000 --name tp4-api tp4-api
+
+      - name: Test API
+        run: |
+          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://localhost:8000/
+
+      - name: Test secure endpoint
+        run: |
+          curl --fail -H "api-key: mysecretkey" http://localhost:8000/secure
+
+      - name: Display container logs
+        if: always()
+        run: docker logs tp4-api
+
+      - name: Remove container
+        if: always()
+        run: docker rm -f tp4-api
