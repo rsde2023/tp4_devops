@@ -108,3 +108,19 @@ def test_secure_invalid_key():
         headers={"api-key": "wrongkey"}
     )
     assert response.status_code == 401
+def test_division():
+    response = client.get("/division?a=10&b=2")
+    assert response.status_code == 200
+    assert response.json() == {"result": 5.0}
+
+
+def test_division_decimale():
+    response = client.get("/division?a=5&b=2")
+    assert response.status_code == 200
+    assert response.json() == {"result": 2.5}
+
+
+def test_division_par_zero():
+    response = client.get("/division?a=10&b=0")
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Division par zéro impossible"

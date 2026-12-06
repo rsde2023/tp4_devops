@@ -58,3 +58,14 @@ async def secure_endpoint(api_key: str = Header(...)):
         )
 
     return {"message": "Welcome to the secure endpoint!"}
+
+@app.get("/division")
+def division(a: float, b: float):
+    """Divise a par b."""
+    if b == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Division par zéro impossible"
+        )
+
+    return {"result": a / b}
