@@ -38,7 +38,7 @@ jobs:
         with:
           name: junit-test-report
           path: report.xml
-  docker-validation:
+    docker-validation:
     name: Docker Image Validation
     runs-on: ubuntu-latest
 
@@ -55,18 +55,27 @@ jobs:
       - name: Start Docker container
         run: docker run -d -p 8000:8000 --name tp4-api tp4-api
 
-      - name: Test API
+      - name: Wait for API
         run: |
-          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://localhost:8000/
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Test API
+        run: curl --fail http://127.0.0.1:8000/
 
       - name: Test secure endpoint
         run: |
-          curl --fail -H "api-key: mysecretkey" http://localhost:8000/secure
+          curl --fail -H "api-key: mysecretkey" http://127.0.0.1:8000/secure
 
       - name: Display container logs
         if: always()
-        run: docker logs tp4-api
+        run: docker logs tp4-api || true
 
       - name: Remove container
         if: always()
-        run: docker rm -f tp4-api
+        run: docker rm -f tp4-api || true
